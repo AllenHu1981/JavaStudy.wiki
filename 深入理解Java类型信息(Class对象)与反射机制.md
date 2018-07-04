@@ -377,11 +377,10 @@ Constructor<?>[]	getDeclaredConstructor()	返回所有声明的（包括private�
 T	newInstance()	创建此 Class 对象所表示的类的一个新实例。
 
 下面看一个简单例子来了解Constructor对象的使用：
-package reflect;
 
+package reflect;
 import java.io.Serializable;
 import java.lang.reflect.Constructor;
-
 /**
  * Created by zejian on 2017/5/1.
  * Blog : http://blog.csdn.net/javazejian [原文地址,请尊重原创]
@@ -418,9 +417,7 @@ public class ReflectDemo implements Serializable{
         //创建user对象
         User user2= (User) cs2.newInstance(25,"lidakang");
         System.out.println("user2:"+user2.toString());
-
         System.out.println("--------------------------------------------");
-
         //获取所有构造包含private
         Constructor<?> cons[] = clazz.getDeclaredConstructors();
         // 查看每个构造方法需要的参数
@@ -439,8 +436,6 @@ public class ReflectDemo implements Serializable{
         }
     }
 }
-
-
 class User {
     private int age;
     private String name;
@@ -451,7 +446,6 @@ class User {
         super();
         this.name = name;
     }
-
     /**
      * 私有构造
      * @param age
@@ -463,9 +457,11 @@ class User {
         this.name = name;
     }
 
-  //..........省略set 和 get方法
+  //省略set 和 get方法
 }
+
 运行结果：
+
 User [age=20, name=Rollen]
 --------------------------------------------
 user1:User [age=22, name=xiaolong]
