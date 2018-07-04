@@ -363,3 +363,118 @@ x.getClass() == B.class true
 x.getClass().equals(A.class)) false
 x.getClass().equals(B.class)) true
 到此关于Class对象相关的知识点都分析完了，下面将结合Class对象的知识点分析反射技术。
+# 理解反射技术
+反射机制是在运行状态中，对于任意一个类，都能够知道这个类的所有属性和方法；对于任意一个对象，都能够调用它的任意一个方法和属性，这种动态获取的信息以及动态调用对象的方法的功能称为java语言的反射机制。一直以来反射技术都是Java中的闪亮点，这也是目前大部分框架(如Spring/Mybatis等)得以实现的支柱。在Java中，Class类与java.lang.reflect类库一起对反射技术进行了全力的支持。在反射包中，我们常用的类主要有Constructor类表示的是Class 对象所表示的类的构造方法，利用它可以在运行时动态创建对象、Field表示Class对象所表示的类的成员变量，通过它可以在运行时动态修改成员变量的属性值(包含private)、Method表示Class对象所表示的类的成员方法，通过它可以动态调用对象的方法(包含private)，下面将对这几个重要类进行分别说明。
+## Constructor类及其用法
+Constructor类存在于反射包(java.lang.reflect)中，反映的是Class 对象所表示的类的构造方法。获取Constructor对象是通过Class类中的方法获取的，Class类与Constructor相关的主要方法如下：
+
+方法返回值	方法名称	方法说明
+static Class<?>	forName(String className)	返回与带有给定字符串名的类或接口相关联的 Class 对象。
+Constructor<T>	getConstructor(Class<?>... parameterTypes)	返回指定参数类型、具有public访问权限的构造函数对象
+Constructor<?>[]	getConstructors()	返回所有具有public访问权限的构造函数的Constructor对象数组
+Constructor<T>	getDeclaredConstructor(Class<?>... parameterTypes)	返回指定参数类型、所有声明的（包括private）构造函数对象
+Constructor<?>[]	getDeclaredConstructor()	返回所有声明的（包括private）构造函数对象
+T	newInstance()	创建此 Class 对象所表示的类的一个新实例。
+
+下面看一个简单例子来了解Constructor对象的使用：
+package reflect;
+
+import java.io.Serializable;
+import java.lang.reflect.Constructor;
+
+/**
+ * Created by zejian on 2017/5/1.
+ * Blog : http://blog.csdn.net/javazejian [原文地址,请尊重原创]
+ */
+public class ReflectDemo implements Serializable{
+    public static void main(String[] args) throws Exception {
+
+        Class<?> clazz = null;
+
+        //获取Class对象的引用
+        clazz = Class.forName("reflect.User");
+
+        //第一种方法，实例化默认构造方法，User必须无参构造函数,否则将抛异常
+        User user = (User) clazz.newInstance();
+        user.setAge(20);
+        user.setName("Rollen");
+        System.out.println(user);
+
+        System.out.println("--------------------------------------------");
+
+        //获取带String参数的public构造函数
+        Constructor cs1 =clazz.getConstructor(String.class);
+        //创建User
+        User user1= (User) cs1.newInstance("xiaolong");
+        user1.setAge(22);
+        System.out.println("user1:"+user1.toString());
+
+        System.out.println("--------------------------------------------");
+
+        //取得指定带int和String参数构造函数,该方法是私有构造private
+        Constructor cs2=clazz.getDeclaredConstructor(int.class,String.class);
+        //由于是private必须设置可访问
+        cs2.setAccessible(true);
+        //创建user对象
+        User user2= (User) cs2.newInstance(25,"lidakang");
+        System.out.println("user2:"+user2.toString());
+
+        System.out.println("--------------------------------------------");
+
+        //获取所有构造包含private
+        Constructor<?> cons[] = clazz.getDeclaredConstructors();
+        // 查看每个构造方法需要的参数
+        for (int i = 0; i < cons.length; i++) {
+            //获取构造函数参数类型
+            Class<?> clazzs[] = cons[i].getParameterTypes();
+            System.out.println("构造函数["+i+"]:"+cons[i].toString() );
+            System.out.print("参数类型["+i+"]:(");
+            for (int j = 0; j < clazzs.length; j++) {
+                if (j == clazzs.length - 1)
+                    System.out.print(clazzs[j].getName());
+                else
+                    System.out.print(clazzs[j].getName() + ",");
+            }
+            System.out.println(")");
+        }
+    }
+}
+
+
+class User {
+    private int age;
+    private String name;
+    public User() {
+        super();
+    }
+    public User(String name) {
+        super();
+        this.name = name;
+    }
+
+    /**
+     * 私有构造
+     * @param age
+     * @param name
+     */
+    private User(int age, String name) {
+        super();
+        this.age = age;
+        this.name = name;
+    }
+
+  //..........省略set 和 get方法
+}
+运行结果：
+User [age=20, name=Rollen]
+--------------------------------------------
+user1:User [age=22, name=xiaolong]
+--------------------------------------------
+user2:User [age=25, name=lidakang]
+--------------------------------------------
+构造函数[0]:private reflect.User(int,java.lang.String)
+参数类型[0]:(int,java.lang.String)
+构造函数[1]:public reflect.User(java.lang.String)
+参数类型[1]:(java.lang.String)
+构造函数[2]:public reflect.User()
+参数类型[2]:()
