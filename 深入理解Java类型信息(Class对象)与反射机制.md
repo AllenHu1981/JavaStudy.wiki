@@ -461,7 +461,6 @@ class User {
 }
 
 运行结果：
-
 User [age=20, name=Rollen]
 --------------------------------------------
 user1:User [age=22, name=xiaolong]
